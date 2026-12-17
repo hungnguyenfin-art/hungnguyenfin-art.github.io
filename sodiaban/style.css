@@ -1,5 +1,5 @@
 :root{--p:#4A1F7A;--p2:#6D3AA8;--acc:#F28C28;--bg:#F6F3FA;--card:#fff;--ink:#1D1526;--mut:#6B6375;--line:#E4DCEF;--ok:#1F8A5B;--warn:#C62F3B}
-@media (prefers-color-scheme:dark){:root{--p2:#A77EE0;--bg:#141018;--card:#1F1927;--ink:#EFE9F6;--mut:#A79FB3;--line:#352B42}}
+@media (prefers-color-scheme:dark){:root{--p2:#A77EE0;--bg:#141018;--card:#1F1927;--ink:#EFE9F6;--mut:#A79FB3;--line:#352B42;--ok:#34D399;--warn:#FF7B85}}
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink)}
 header{background:var(--p);color:#fff;padding:20px 16px}
