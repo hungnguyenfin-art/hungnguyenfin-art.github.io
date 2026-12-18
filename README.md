@@ -1,4 +1,10 @@
-# Website công khai Sổ Địa Bàn
+# Website công khai
+
+Repo trang GitHub Pages của tài khoản, gồm 2 dự án:
+- **Sổ Địa Bàn** – thư mục `sodiaban/` (mô tả bên dưới)
+- **Poker for Vietnamese** – thư mục `poker/`: web app học poker GTO, chạy tại https://hungnguyenfin-art.github.io/poker/ – xem `poker/README.md`
+
+## Sổ Địa Bàn
 
 Trang tĩnh cho ứng dụng iOS **Sổ Địa Bàn**: Giới thiệu, Chính sách quyền riêng tư, Hỗ trợ & câu hỏi thường gặp, Điều khoản sử dụng, Xoá tài khoản.
 App Store yêu cầu link **Privacy Policy** và **Support URL** công khai, nên các trang này phải luôn mở được.
@@ -22,6 +28,7 @@ Các link trên đã được ghi sẵn trong app (`AppConfig.swift` ở repo `s
 ```
 index.html        chuyển hướng sang sodiaban/
 .nojekyll         GitHub Pages phục vụ nguyên file, không qua Jekyll
+poker/            web app Poker for Vietnamese (src/ + build.sh → index.html, privacy.html, support.html)
 sodiaban/         website & ứng dụng web Sổ Địa Bàn
   index.html, chinh-sach-rieng-tu.html, ho-tro.html, dieu-khoan.html, xoa-tai-khoan.html
   style.css, site.js
