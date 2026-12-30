@@ -191,7 +191,7 @@ button.pri{min-height:50px;font-size:16px;font-weight:700}
       <div class="err" id="in-err" role="alert"></div>
       <button class="pri" type="submit">Đăng nhập</button>
     </form>
-    <div class="sw" id="sw-up">Chưa có tài khoản?<button class="sec" type="button" id="b-gosignup">Đăng ký tài khoản</button></div>
+    <div class="sw" id="sw-up">Chưa có tài khoản? · Miễn phí 30 ngày đầu<button class="sec" type="button" id="b-gosignup">Đăng ký tài khoản</button></div>
     <form id="fup" class="panel" novalidate hidden style="max-width:none">
       <label><span>Ngân hàng <span class="req">*</span></span><select id="up-bank" class="banksel"></select></label>
       <label><span>Chi nhánh / PGD <span class="req">*</span></span><input id="up-branch" list="branchlist" maxlength="120" placeholder="vd: Cầu Giấy" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next"></label>
@@ -230,7 +230,8 @@ button.pri{min-height:50px;font-size:16px;font-weight:700}
 
 <main>
   <div class="banner" id="offline-bar" hidden><span class="b-ic">⚠️</span><span>Đang mất kết nối mạng – chỉ xem được dữ liệu đã tải sẵn.</span></div>
-  <div class="banner" id="sub-banner" hidden><span class="b-ic">🔒</span><span>Tài khoản chưa kích hoạt gói tháng (59.000đ/tháng). Mở app Sổ Địa Bàn trên iPhone để đăng ký – sau khi kích hoạt, dữ liệu sẽ hiện ở đây.</span></div>
+  <div class="banner" id="sub-banner" hidden><span class="b-ic">🔒</span><span id="sub-banner-txt">Tài khoản chưa kích hoạt gói tháng (59.000đ/tháng). Mở app Sổ Địa Bàn trên iPhone để đăng ký – sau khi kích hoạt, dữ liệu sẽ hiện ở đây.</span></div>
+  <div class="banner clickable" id="trial-banner" hidden><span class="b-ic">✨</span><span id="trial-banner-txt"></span></div>
   <div class="banner clickable" id="pw-reset-banner" hidden><span class="b-ic">🔑</span><span>Bạn đang dùng mật khẩu tạm do trưởng nhóm cấp. Bấm để đổi mật khẩu mới ngay.</span></div>
 
   <div class="controls" id="controls">
@@ -316,6 +317,7 @@ button.pri{min-height:50px;font-size:16px;font-weight:700}
       <button type="button" class="nav-row" id="b-csv"><span class="nr-l"><span class="nr-ic">📊</span><span><span>Xuất Excel (.csv)</span><div class="nr-sub" id="csv-sub"></div></span></span><span>›</span></button>
       <button type="button" class="nav-row" id="b-trash"><span class="nr-l"><span class="nr-ic">🗑</span><span><span>Thùng rác (30 ngày)</span><div class="nr-sub">Khôi phục hoặc xoá hẳn khách đã xoá</div></span></span><span>›</span></button>
       <button type="button" class="nav-row" id="b-audit"><span class="nr-l"><span class="nr-ic">🕒</span><span><span>Nhật ký hoạt động</span><div class="nr-sub" id="audit-sub"></div></span></span><span>›</span></button>
+      <div class="nav-row" id="sub-row"><span class="nr-l"><span class="nr-ic">💳</span><span><span>Gói đăng ký</span><div class="nr-sub" id="sub-acc-sub"></div></span></span><span></span></div>
       <a class="nav-row" id="privacy2" href="#" target="_blank" rel="noopener"><span class="nr-l"><span class="nr-ic">✋</span><span>Chính sách quyền riêng tư</span></span><span>↗</span></a>
       <a class="nav-row" id="terms2" href="#" target="_blank" rel="noopener"><span class="nr-l"><span class="nr-ic">📄</span><span>Điều khoản sử dụng</span></span><span>↗</span></a>
       <a class="nav-row" id="supportp2" href="#" target="_blank" rel="noopener"><span class="nr-l"><span class="nr-ic">❓</span><span>Hỗ trợ &amp; câu hỏi thường gặp</span></span><span>↗</span></a>
@@ -367,7 +369,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const ST = {dang:['Đang vay','s-dang','#1f8a5b'], qua:['Quá hạn','s-qua','#c62f3b'], tat:['Đã tất toán','s-tat','#7a7a85']};
 const BUCKET = 'house-photos', CFG = window.SDB_CONFIG || {};
 let sb = null, user = null, profile = null, team = null, members = {}, items = [], photoUrls = {};
-let subInactive = false;   // IAP (SQL 09): máy chủ báo tài khoản chưa có gói còn hạn
+let subInactive = false, subInfo = null;   // IAP (SQL 09 + dùng thử 30 ngày SQL 10)
 let me = null, filter = 'all', who = 'all', editId = null, detailId = null, draft = {}, busy = false, loadedAt = 0;
 let initialFormSnap = '', currentView = 'list', detMap = null;
 
@@ -557,7 +559,7 @@ $('#supportp1').href = $('#supportp2').href = CFG.supportUrl || '#';
 $('#support').innerHTML = CFG.supportEmail ? `Email hỗ trợ: <a href="mailto:${esc(CFG.supportEmail)}?subject=${encodeURIComponent('Hỗ trợ Sổ Địa Bàn')}" style="color:var(--p2);font-weight:600">${esc(CFG.supportEmail)}</a>` : '';
 
 function authPage(up){ $('#fin').hidden = up; $('#sw-up').hidden = up; $('#fup').hidden = !up; $('#b-back').style.visibility = up ? 'visible' : 'hidden';
-  $('#auth-t').textContent = up ? 'Đăng ký tài khoản' : 'Sổ Địa Bàn'; $('#auth-s').textContent = up ? 'Dùng tên đăng nhập, không cần email' : 'Quản lý địa điểm & hồ sơ khách hàng';
+  $('#auth-t').textContent = up ? 'Đăng ký tài khoản' : 'Sổ Địa Bàn'; $('#auth-s').textContent = up ? 'Miễn phí 30 ngày đầu · không cần email' : 'Quản lý địa điểm & hồ sơ khách hàng';
   clearErrs($('#auth')); $('#in-err').textContent = $('#up-err').textContent = ''; window.scrollTo(0, 0);
   if (up){ $('#up-bank').value = $('#in-bank').value; $('#up-branch').value = $('#in-branch').value; } }
 $('#b-back').onclick = () => authPage(false);
@@ -615,6 +617,15 @@ async function askNewPassword(title){
   $('#pw-reset-banner').hidden = true;
   toast('Đã đổi mật khẩu'); }
 $('#pw-reset-banner').onclick = () => askNewPassword('Đổi mật khẩu mới');
+$('#trial-banner').onclick = () => show('acc');
+
+function trialDaysLeft(info){
+  if (!info || !info.is_trial) return null;
+  const end = Date.parse(info.trial_ends_at || info.expires_at || '');
+  if (!Number.isFinite(end)) return null;
+  const sec = (end - Date.now()) / 1000;
+  return sec > 0 ? Math.max(1, Math.ceil(sec / 86400)) : null;
+}
 
 async function onSession(session){
   if (!session){ user = null; profile = null; team = null; items = []; expiredPurged = false; screen('auth'); return; }
@@ -663,11 +674,25 @@ async function loadAllOnce(){
     const p = await sb.from('profiles').select('*').eq('id', user.id).single();
     if (p.error) throw p.error; profile = p.data; team = null; members = {};
     $('#pw-reset-banner').hidden = !profile.must_change_password;
-    // Gói đăng ký: chỉ mua được trong app iPhone. Máy chủ chưa chạy SQL 09 thì bỏ qua (không chặn).
+    // Gói đăng ký & dùng thử 30 ngày: mua gói thực hiện trong app iPhone. Máy chủ chưa chạy SQL 09 thì bỏ qua (không chặn).
     const sub = await sb.rpc('my_subscription');
     if (sub.error && !isMissingRPC(sub.error)) throw sub.error;
-    subInactive = !sub.error && !(sub.data && sub.data.active);
+    subInfo = sub.error ? null : (sub.data || null);
+    subInactive = !sub.error && !(subInfo && subInfo.active);
+    if (subInactive){
+      const trialEnded = subInfo && !subInfo.product_id && subInfo.trial_ends_at;
+      $('#sub-banner-txt').textContent = trialEnded
+        ? 'Thời gian dùng thử miễn phí 30 ngày đã kết thúc. Toàn bộ dữ liệu bạn đã lưu vẫn được giữ an toàn — mở app Sổ Địa Bàn trên iPhone để đăng ký gói tháng (59.000đ/tháng) và tiếp tục sử dụng.'
+        : 'Tài khoản chưa kích hoạt gói tháng (59.000đ/tháng). Mở app Sổ Địa Bàn trên iPhone để đăng ký – sau khi kích hoạt, dữ liệu sẽ hiện ở đây.';
+    }
     $('#sub-banner').hidden = !subInactive;
+    const tDays = trialDaysLeft(subInfo);
+    if (tDays != null && tDays <= 5){
+      $('#trial-banner-txt').textContent = `Còn ${tDays} ngày dùng thử miễn phí. Dữ liệu đã lưu luôn được giữ an toàn — mở app trên iPhone để đăng ký gói tháng khi cần.`;
+      $('#trial-banner').hidden = false;
+    } else {
+      $('#trial-banner').hidden = true;
+    }
     if (profile.team_id){ const t = await sb.from('teams').select('*').eq('id', profile.team_id).maybeSingle(); team = t.data || null; }
     const ms = await sb.from('profiles').select('id,full_name,role,username'); (ms.data || []).forEach(m => members[m.id] = m);
     let all = [];
@@ -1072,6 +1097,19 @@ function renderAcc(){
   $('#acc-mail').textContent = [profile.username && '@' + profile.username, bankName(profile.bank), profile.branch, isMgr() ? 'Trưởng nhóm' : team ? 'Cán bộ' : ''].filter(Boolean).join(' · ');
   $('#csv-sub').textContent = canExport() ? '' : 'Trưởng nhóm đang tắt quyền xuất Excel';
   $('#audit-sub').textContent = isMgr() ? 'Theo dõi thao tác nhóm và xuất dữ liệu' : 'Lịch sử thao tác bảo mật của bạn';
+  if ($('#sub-acc-sub')){
+    if (subInfo && subInfo.is_trial){
+      const d = trialDaysLeft(subInfo), u = shortDate(subInfo.trial_ends_at || subInfo.expires_at);
+      $('#sub-acc-sub').textContent = ['Dùng thử miễn phí', d ? `còn ${d} ngày` : '', u ? `đến ${u}` : ''].filter(Boolean).join(' · ');
+    } else if (subInfo && subInfo.active){
+      const u = shortDate(subInfo.expires_at);
+      $('#sub-acc-sub').textContent = ['Đang hoạt động', u ? (subInfo.auto_renew === false ? `hết hạn ${u}` : `gia hạn ${u}`) : '', 'quản lý trên iPhone'].filter(Boolean).join(' · ');
+    } else if (subInactive){
+      $('#sub-acc-sub').textContent = 'Chưa kích hoạt · đăng ký gói tháng trong app trên iPhone';
+    } else {
+      $('#sub-acc-sub').textContent = 'Đang hoạt động';
+    }
+  }
 
   const box = $('#team-box');
   if (!team){
@@ -1212,7 +1250,7 @@ function wipeLocal(){
   try { localStorage.removeItem('sdb-login'); } catch(e){}
   ['#in-bank', '#in-branch', '#in-user', '#in-pass', '#up-bank', '#up-branch', '#up-name', '#up-user', '#up-pass', '#up-pass2', '#q'].forEach(sel => { const el = $(sel); if (el) el.value = ''; });
   profile = team = null; members = {}; items = []; photoUrls = {}; me = null; draft = {}; editId = null; detailId = null; filter = 'all'; who = 'all'; loadedAt = 0; expiredPurged = false;
-  $('#pw-reset-banner').hidden = true; subInactive = false; $('#sub-banner').hidden = true;
+  $('#pw-reset-banner').hidden = true; subInactive = false; subInfo = null; $('#sub-banner').hidden = true; $('#trial-banner').hidden = true;
   $('#list').innerHTML = ''; $('#filters').innerHTML = '';
   if (layer) layer.clearLayers(); if (meMk){ meMk.remove(); meMk = null; } if (pickMk){ pickMk.remove(); pickMk = null; }
 }
